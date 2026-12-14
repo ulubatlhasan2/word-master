@@ -60,7 +60,9 @@ function localWords(){try{return JSON.parse(localStorage.getItem("wm_words")||"[
 function saveLocal(){localStorage.setItem("wm_words",JSON.stringify(words))}
 function stats(){$("total").textContent=words.length;$("correct").textContent=correct;$("wrong").textContent=wrong}
 function setStatus(s){$("status").textContent=s}
-function config(){return {url:localStorage.getItem("wm_url"),key:localStorage.getItem("wm_key")}}
+const DEFAULT_SUPABASE_URL="https://zsflbccyjlwinljeqlch.supabase.co";
+const DEFAULT_SUPABASE_KEY="sb_publishable_NCfkCr0A6RXTjdi0Bbmsbw_sjXG79Do";
+function config(){return {url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}}
 async function loadSupabase(){let c=config();if(!c.url||!c.key)return false;
  if(!window.supabase){await new Promise((resolve,reject)=>{let s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
  client=window.supabase.createClient(c.url,c.key);let {data,error}=await client.from("words").select("*").order("created_at",{ascending:false});if(error)throw error;words=data.map(x=>({id:x.id,en:x.english,tr:x.turkish}));saveLocal();return true}
@@ -78,5 +80,5 @@ $("bulkSave").onclick=async()=>{let lines=$("bulk").value.split(/\n/).map(x=>x.t
 $("filter").oninput=renderList;$("refresh").onclick=refresh;
 $("connect").onclick=async()=>{let u=$("url").value.trim().replace(/\/$/,""),k=$("key").value.trim();if(!u||!k){setStatus("URL ve key gerekli.");return}localStorage.setItem("wm_url",u);localStorage.setItem("wm_key",k);try{await refresh()}catch(e){setStatus("Bağlanamadı: "+e.message)}};
 $("disconnect").onclick=()=>{localStorage.removeItem("wm_url");localStorage.removeItem("wm_key");client=null;words=localWords();stats();newQuestion();setStatus("Bulut bağlantısı silindi.")};
-(async()=>{let c=config();$("url").value=c.url||"";$("key").value=c.key||"";words=localWords();await refresh()})();
+(async()=>{let c=config();if($("url"))$("url").value=c.url;if($("key"))$("key").value=c.key;words=localWords();await refresh()})();
 </script></body></html>
