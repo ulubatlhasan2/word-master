@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<title>Word Master – Kelime Hazinesi</title>
+<title>WORDLY – Learn. Practice. Master.</title>
+<meta name="description" content="WORDLY: kelime kartları, sınavlar ve gramer testleriyle İngilizce öğrenme.">
+<meta name="application-name" content="WORDLY"><meta name="apple-mobile-web-app-title" content="WORDLY"><meta property="og:title" content="WORDLY – Learn. Practice. Master.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1020;--panel:#141c31;--panel2:#1c2842;--text:#f4f6ff;--muted:#a8b3ca;--accent:#8b9cff;--good:#39c98a;--bad:#ff737d;--line:#2b3855}
@@ -62,12 +64,18 @@ button.primary{box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 40%,transpa
 .stat{border-bottom:3px solid var(--accent)}
 @media(max-width:560px){.top{flex-direction:row;align-items:center}}
 @media print{.top{display:none!important}}
+.logo{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:.35em;background:#fff;color:#3b2f8f;margin-right:.3em;font-weight:800}
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:var(--bg);font-size:28px;pointer-events:none;animation:bye .4s .8s forwards}#splash .logo{font-size:48px;background:var(--accent)}@keyframes bye{to{opacity:0;visibility:hidden}}
+#flash{width:100%;min-height:230px;display:block;font-size:clamp(28px,7vw,44px);background:var(--panel2);color:var(--text);border:1px solid var(--line);margin-top:12px;overflow-wrap:anywhere;touch-action:pan-y}#flash.back{background:color-mix(in srgb,var(--accent) 25%,var(--panel));animation:flip .25s}@keyframes flip{from{transform:rotateX(70deg)}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}@media print{#splash{display:none}}
+.noanim *{animation:none!important;transition:none!important}.noanim #splash{display:none}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.tiles button{min-height:70px;background:var(--panel2);color:var(--text);overflow-wrap:anywhere}.tiles .sel{outline:3px solid var(--accent)}
 </style>
 </head>
-<body><main>
-<header class="top"><div><h1>Word Master</h1><div class="sub">İngilizce ↔ Türkçe kelime hazinen <b id="streak"></b></div></div><button class="secondary" id="mode" aria-label="Açık veya koyu görünüm">🌓</button></header>
+<body><div id="splash" aria-hidden="true"><span class="logo">W</span><b>WORDLY</b><small>Learn. Practice. Master.</small></div><main>
+<header class="top"><div><h1><span class="logo" aria-hidden="true">W</span>WORDLY</h1><div class="sub">Learn. Practice. Master.</div><div class="sub">İngilizce ↔ Türkçe kelime hazinen <b id="streak"></b></div></div><button class="secondary" id="mode" aria-label="Açık veya koyu görünüm">🌓</button></header>
 <div class="statgrid"><div class="stat"><b id="total">0</b><span class="small muted">Toplam kelime</span></div><div class="stat"><b id="correct">0</b><span class="small muted">Doğru</span></div><div class="stat"><b id="wrong">0</b><span class="small muted">Yanlış</span></div></div>
-<nav class="tabs"><button class="tab active" data-tab="quiz">Sınav</button><button class="tab" data-tab="grammar">Testler</button><button class="tab" data-tab="add">Kelime ekle</button><button class="tab" data-tab="list">Kelime havuzu</button><button class="tab" data-tab="stats">İstatistik</button><button class="tab" data-tab="customize">Kişiselleştirme</button><button class="tab" data-tab="settings">Bağlantı</button></nav>
+<div class="card" id="home"></div>
+<nav class="tabs"><button class="tab active" data-tab="quiz">Sınav</button><button class="tab" data-tab="games">Oyunlar</button><button class="tab" data-tab="cards">Kartlar</button><button class="tab" data-tab="grammar">Testler</button><button class="tab" data-tab="add">Kelime ekle</button><button class="tab" data-tab="list">Kelime havuzu</button><button class="tab" data-tab="stats">İstatistik</button><button class="tab" data-tab="customize">Kişiselleştirme</button><button class="tab" data-tab="settings">Bağlantı</button></nav>
 
 <section id="quiz" class="panel">
  <div class="card" id="setupCard">
@@ -77,6 +85,7 @@ button.primary{box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 40%,transpa
    <div><label for="examLength">Sınav uzunluğu</label><select id="examLength"><option value="5">5 kelime</option><option value="10">10 kelime</option><option value="20">20 kelime</option><option value="all">Tüm kelimeler</option></select></div>
    <div><label for="directionSelect">Soru yönü</label><select id="directionSelect"><option value="en-tr">İngilizce → Türkçe</option><option value="tr-en">Türkçe → İngilizce</option></select></div>
   </div>
+  <div class="fieldgrid"><div><label for="src">Kelime kaynağı</label><select id="src"><option value="all">Tüm kelimeler</option><option value="due">Günlük tekrar</option><option value="wrong">Yanlışlarım</option><option value="fav">Favorilerim</option><option value="new">Öğrenilmemiş</option></select></div><div><label for="limit">Soru başına süre</label><select id="limit"><option value="0">Süresiz</option><option value="20">20 saniye</option><option value="10">10 saniye</option></select></div></div>
   <p class="muted small" id="poolHint">Sınava başlamak için kelimeler yükleniyor…</p>
   <div class="actions"><button class="primary" id="startExam">Sınava başla</button></div>
  </div>
@@ -102,6 +111,11 @@ button.primary{box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 40%,transpa
  </div>
 </section>
 
+<section id="cards" class="panel hidden"><div class="card"><h2>Kelime kartları</h2><select id="cFilter" aria-label="Kart filtresi"><option value="all">Tüm kelimeler</option><option value="fav">Favoriler</option><option value="learn">Çalışılacaklar</option><option value="known">Bildiklerim</option></select>
+<p class="muted small" id="cInfo"></p><button id="flash"></button>
+<div class="actions"><button class="secondary" id="cPrev">← Geri</button><button class="secondary" id="cSay">🔊 Dinle</button><button class="secondary" id="cFav">☆ Favori</button><button class="secondary" id="cNext">İleri →</button></div>
+<div class="actions"><button class="danger" id="cNo">Bilmiyorum</button><button class="primary" id="cYes">Biliyorum</button></div></div></section>
+<section id="games" class="panel hidden"><div class="card"><h2>Oyun merkezi</h2><div class="actions" id="gameMenu"></div><div id="game"></div></div></section>
 <section id="grammar" class="panel hidden"><div class="card" id="gSetup"><h2>Gramer ve karışık test</h2><label for="gKind">Test türü</label><select id="gKind"><option value="grammar">Gramer (seçili konular)</option><option value="mixed">Karışık (kelime + seçili konular)</option><option value="vocab">Yalnızca kelime</option></select><p class="muted small" id="gSource"></p>
 <label><input type="checkbox" id="gAll"> Tüm konuları seç</label><div id="gTopics"></div><label><input type="checkbox" id="gPool" checked style="width:auto"> Gramer sorularında kelime havuzumu da kullan</label>
 <label for="gCount">Soru sayısı</label><select id="gCount"><option>5</option><option selected>10</option><option>20</option><option value="999">Seçili tüm sorular</option></select>
@@ -116,17 +130,17 @@ button.primary{box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 40%,transpa
  </div></section>
 <section id="list" class="panel hidden"><div class="card"><div class="row between"><h2>Kelime havuzu</h2><button class="secondary" id="refresh">Yenile</button></div><input id="filter" placeholder="Kelime ara…"><div class="row between" style="margin-top:12px"><label style="margin:0"><input type="checkbox" id="selectAll" style="width:auto"> Görünenlerin tümünü seç</label><button class="danger" id="deleteSelected">Seçilenleri sil</button></div><div class="list" id="words"></div></div></section>
 <section id="customize" class="panel hidden"><div class="card"><h2>Kişiselleştirme 🎨</h2><p class="muted small">Uygulamanın renk temasını seç.</p>
-<h3>Renk teması</h3><div class="theme-options">
+<label for="goal">Günlük hedef</label><select id="goal"><option value="10">10 kelime</option><option value="20">20 kelime</option><option value="30">30 kelime</option></select><label><input type="checkbox" id="anim" style="width:auto"> Animasyonlar</label><label><input type="checkbox" id="sound" style="width:auto"> Ses efektleri</label><h3>Renk teması</h3><div class="theme-options">
 <button class="theme-dot" data-theme="blue" title="Mavi" style="background:#8b9cff"></button><button class="theme-dot" data-theme="purple" title="Mor" style="background:#c084fc"></button><button class="theme-dot" data-theme="green" title="Yeşil" style="background:#4ade80"></button><button class="theme-dot" data-theme="orange" title="Turuncu" style="background:#fb923c"></button><button class="theme-dot" data-theme="pink" title="Pembe" style="background:#f472b6"></button>
 </div></div></section>
-<section id="stats" class="panel hidden"><div class="card"><h2>İstatistik</h2><div class="statgrid"><div class="stat"><b id="averageScore">—</b><span class="small muted">Genel ortalama</span></div><div class="stat"><b id="examCount">0</b><span class="small muted">Tamamlanan sınav</span></div><div class="stat"><b id="bestScore">—</b><span class="small muted">En yüksek</span></div></div><div id="chart"></div><div id="examHistory" class="list"></div><div class="actions"><button class="secondary" id="clearHistory">Sınav geçmişini temizle</button></div></div></section>
+<section id="stats" class="panel hidden"><div class="card"><h2>İstatistik</h2><div class="statgrid"><div class="stat"><b id="averageScore">—</b><span class="small muted">Genel ortalama</span></div><div class="stat"><b id="examCount">0</b><span class="small muted">Tamamlanan sınav</span></div><div class="stat"><b id="bestScore">—</b><span class="small muted">En yüksek</span></div></div><div id="chart"></div><div id="profile"></div><div id="examHistory" class="list"></div><div class="actions"><button class="secondary" id="clearHistory">Sınav geçmişini temizle</button></div></div></section>
 <section id="settings" class="panel hidden"><div class="card"><h2>Bulut bağlantısı</h2><div class="notice">Mevcut Supabase proje adresi ve publishable key bu dosyaya gömülüdür. Normal kullanımda tekrar girmen gerekmez. Kelime düzenleme/silme işlemleri için Supabase UPDATE ve DELETE izinleri de gerekli olabilir.</div>
  <label for="url">Supabase Project URL</label><input id="url" placeholder="https://xxxxxxxx.supabase.co">
  <label for="key">Supabase anon / publishable key</label><textarea id="key" rows="3" placeholder="sb_publishable_... veya anon key"></textarea>
  <div class="actions"><button class="primary" id="connect">Bağlan ve kaydet</button><button class="secondary" id="disconnect">Varsayılan bağlantıya dön</button></div><p id="status">Bulut bağlantısı kuruluyor…</p>
- <hr><h3>Kurulum bilgisi</h3><p class="muted small">Bu sürüm mevcut <code>words</code> tablosunu kullanır. Yeni tablo veya SQL değişikliği gerekmez.</p></div></section>
+ <hr><h3>Yedekleme</h3><p class="muted small">Ortak kelimeleri CSV dosyası olarak indirir.</p><div class="actions"><button class="secondary" id="backup">Kelime yedeğini indir</button></div><hr><h3>Kurulum bilgisi</h3><p class="muted small">Bu sürüm mevcut <code>words</code> tablosunu kullanır. Yeni tablo veya SQL değişikliği gerekmez.</p></div></section>
 <div id="toast" class="hidden" role="status"></div>
-<footer class="muted small" style="text-align:center;margin-top:24px">Word Master · Ücretsiz kişisel kelime çalışma alanı</footer>
+<footer class="muted small" style="text-align:center;margin-top:24px">WORDLY – Learn. Practice. Master.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -181,13 +195,14 @@ function showPanel(id){
 function startExam(){
  if(!words.length)return;
  const settings={mode:$("examMode").value,length:$("examLength").value,direction:$("directionSelect").value};lastExamSettings=settings;
- const count=settings.length==="all"?words.length:Math.min(Number(settings.length),words.length);
+ const pool=sourceWords($("src").value);if(!pool.length){toast("Bu kaynakta şu an kelime yok.",true);return;}
+ const count=settings.length==="all"?pool.length:Math.min(Number(settings.length),pool.length);
  if(settings.mode==="choice"){
   const all=new Set(words.flatMap(w=>accepted(w,settings.direction)));
   const canBuildFourChoices=words.every(w=>all.size-new Set(accepted(w,settings.direction)).size>=3);
   if(!canBuildFourChoices){toast("Her soru için 1 doğru ve 3 farklı yanlış seçenek oluşturulabilmesi gerekiyor. Lütfen havuza daha fazla farklı kelime ekle.",true);return;}
  }
- examQuestions=shuffle(words).slice(0,count);questionIndex=0;examCorrect=0;examWrong=0;stats();
+ examQuestions=shuffle(pool).slice(0,count);questionIndex=0;examCorrect=0;examWrong=0;stats();
  $("setupCard").classList.add("hidden");$("resultCard").classList.add("hidden");$("questionCard").classList.remove("hidden");showQuestion();
 }
 function questionAnswer(w){return lastExamSettings.direction==="en-tr"?w.tr:w.en;}
@@ -346,7 +361,7 @@ function gEnd(){const n=gList.length,pct=Math.round(gScore/n*100);
  const add=(t,f)=>{const b=document.createElement("button");b.className="secondary";b.textContent=t;b.onclick=f;$("gExam").querySelector(".actions").append(b);};
  if(gWrong.length){const w=gWrong;add("Yanlışlarımı tekrar çöz",()=>gRun(shuffle(w)));}add("Konu seçimine dön",gBack);}
 function gPdf(){const list=pick();if(!list)return;const key=[];
- $("print").innerHTML="<h2>Word Master – Test</h2><p>Ad Soyad: ____________   Tarih: ________</p>"+list.map((q,i)=>{const o=shuffle(q.slice(2,6));key.push((i+1)+"-"+"ABCD"[o.indexOf(q[2])]);return `<div><b>${i+1}. ${escapeHtml(q[1])}</b><br>${o.map((x,j)=>"ABCD"[j]+") "+escapeHtml(x)).join("<br>")}</div>`;}).join("")+`<div class="key"><h3>Cevap anahtarı</h3><p>${key.join(" &nbsp; ")}</p></div>`;
+ $("print").innerHTML="<h2>WORDLY – Test</h2><p>Ad Soyad: ____________   Tarih: ________</p>"+list.map((q,i)=>{const o=shuffle(q.slice(2,6));key.push((i+1)+"-"+"ABCD"[o.indexOf(q[2])]);return `<div><b>${i+1}. ${escapeHtml(q[1])}</b><br>${o.map((x,j)=>"ABCD"[j]+") "+escapeHtml(x)).join("<br>")}</div>`;}).join("")+`<div class="key"><h3>Cevap anahtarı</h3><p>${key.join(" &nbsp; ")}</p></div>`;
  window.print();}
 $("gStart").onclick=()=>{const l=pick();if(l)gRun(l);};$("gPdf").onclick=gPdf;
 $("gAll").onchange=e=>document.querySelectorAll("#gTopics input").forEach(x=>x.checked=e.target.checked);
@@ -370,7 +385,7 @@ let shared=null;
 $("gShare").onclick=async()=>{const list=pick();if(!list)return;
  try{const {data,error}=await cloud().from("shared_tests").insert({questions:list}).select("id").single();if(error)throw error;
   const link=location.origin+location.pathname+"?t="+data.id;
-  if(navigator.share)await navigator.share({title:"Word Master testi",url:link});else{await navigator.clipboard.writeText(link);toast("Test bağlantısı kopyalandı.");}
+  if(navigator.share)await navigator.share({title:"WORDLY testi",url:link});else{await navigator.clipboard.writeText(link);toast("Test bağlantısı kopyalandı.");}
   shared={id:data.id,list};gRun(list);}
  catch(e){if(e.name!=="AbortError")toast(SETUP+e.message,true);}};
 async function openShared(){const id=new URLSearchParams(location.search).get("t");if(!id)return;showPanel("grammar");
@@ -411,4 +426,90 @@ pick=function(){const list=pickBase();if(!list||$("gKind").value==="vocab"||!$("
  const slots=shuffle(list.map((q,i)=>i).filter(i=>list[i][0]!=="Kelime")),n=Math.min(verbs.length,Math.ceil(slots.length/3));
  slots.slice(0,n).forEach((slot,i)=>{const f=frames[i%frames.length],v=verbs[i];list[slot]=[f[0],f[1]+" ("+v.tr+")",...f[2](v.en),f[3]+" "+v.en+" = "+v.tr];});
  return list;};
+
+/* Flashcards: favourites and known marks stay in this browser */
+let deck=[],ci=0,flipped=false;
+function marks(){try{return JSON.parse(localStorage.getItem("wm_cards"))||{}}catch{return {}}}
+function mark(key,val){const w=deck[ci];if(!w)return;const m=marks();m[w.id]={...m[w.id],[key]:val};try{localStorage.setItem("wm_cards",JSON.stringify(m));}catch{toast("Tarayıcı kaydedemedi.",true);}}
+function buildDeck(){const m=marks(),f=$("cFilter").value;deck=words.filter(w=>{const x=m[w.id]||{};return f==="all"||(f==="fav"&&x.f)||(f==="known"&&x.k)||(f==="learn"&&!x.k);});ci=0;flipped=false;showCard();}
+function showCard(){const w=deck[ci],x=w?marks()[w.id]||{}:{},known=words.filter(v=>marks()[v.id]?.k).length;
+ $("flash").textContent=w?(flipped?w.tr:w.en):"Bu listede kart yok.";$("flash").className=flipped?"back":"";
+ $("cInfo").textContent=(w?(ci+1)+" / "+deck.length+" · ":"")+"Bildiğin: "+known+" · Çevirmek için karta dokun, geçmek için kaydır.";
+ $("cFav").textContent=x.f?"★ Favoride":"☆ Favori";["cPrev","cNext","cSay","cFav","cYes","cNo"].forEach(i=>$(i).disabled=!w);}
+function step(d){if(!deck.length)return;ci=(ci+d+deck.length)%deck.length;flipped=false;showCard();}
+function judge(k){mark("k",k);const f=$("cFilter").value;if((f==="known"&&!k)||(f==="learn"&&k)){deck.splice(ci,1);ci=ci<deck.length?ci:0;flipped=false;showCard();}else step(1);}
+function speak(text){if(!window.speechSynthesis)return toast("Bu tarayıcı seslendirmeyi desteklemiyor.",true);const u=new SpeechSynthesisUtterance(text);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u);}
+let startX=null,swiped=false;
+$("flash").onpointerdown=e=>{startX=e.clientX;swiped=false;};
+$("flash").onpointerup=e=>{const d=e.clientX-startX;if(startX!==null&&Math.abs(d)>50){swiped=true;step(d<0?1:-1);}startX=null;};
+$("flash").onclick=()=>{if(swiped){swiped=false;return;}if(deck.length){flipped=!flipped;showCard();}};
+$("cPrev").onclick=()=>step(-1);$("cNext").onclick=()=>step(1);$("cYes").onclick=()=>judge(true);$("cNo").onclick=()=>judge(false);
+$("cSay").onclick=()=>deck[ci]&&speak(deck[ci].en);
+$("cFav").onclick=()=>{const w=deck[ci];if(!w)return;mark("f",!marks()[w.id]?.f);showCard();};
+$("cFilter").onchange=buildDeck;document.querySelector('[data-tab="cards"]').addEventListener("click",buildDeck);
+$("backup").onclick=()=>{if(!words.length)return toast("Yedeklenecek kelime yok.",true);
+ const q=v=>'"'+String(v).replace(/"/g,'""')+'"',csv="\ufeffid,english,turkish\n"+words.map(w=>[w.id,w.en,w.tr].map(q).join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="wordly-kelimeler.csv";a.click();URL.revokeObjectURL(a.href);};
+
+/* Progress: kept in this browser only */
+const GAP=[1,2,4,7,15,30],today=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("sv");};
+function prog(){let p;try{p=JSON.parse(localStorage.getItem("wm_prog"))}catch{}return Object.assign({w:{},days:{},xp:0,goal:10,exams:{}},p);}
+function save(p){try{localStorage.setItem("wm_prog",JSON.stringify(p));}catch{}}
+function beep(ok){if(localStorage.getItem("wm_sound")!=="1")return;try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?880:220;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12);}catch{}}
+/* A word advances (and earns XP) only when it is due, so repeating it the same day gives nothing */
+function rec(word,ok){const p=prog(),t=today(),x=p.w[word.id]||{s:0,due:t,wr:0,ok:0,no:0},d=p.days[t]||(p.days[t]={ids:[],xp:0,prize:false});
+ if(ok){x.ok++;if(x.due<=t){x.s++;x.due=today(GAP[Math.min(x.s,GAP.length)-1]);p.xp+=10;d.xp+=10;if(!d.ids.includes(word.id))d.ids.push(word.id);}}
+ else{x.s=0;x.due=t;x.wr++;x.no++;}
+ p.w[word.id]=x;if(!d.prize&&d.ids.length>=p.goal){d.prize=true;p.xp+=50;d.xp+=50;toast("🎉 Günlük hedef tamam! +50 XP");}
+ save(p);beep(ok);touchStreak();home();}
+const learned=(p,w)=>(p.w[w.id]?.s||0)>=3;
+function sourceWords(k){const p=prog(),m=marks(),t=today();return words.filter(w=>{const x=p.w[w.id];
+ return k==="due"?x&&x.due<=t:k==="wrong"?x&&x.wr&&x.s<3:k==="fav"?m[w.id]?.f:k==="new"?!learned(p,w):true;});}
+function home(){const p=prog(),t=today(),n=p.days[t]?.ids.length||0,pct=Math.min(100,Math.round(n/p.goal*100));
+ let pick;try{pick=JSON.parse(localStorage.getItem("wm_wod"))}catch{}
+ let w=pick?.d===t&&words.find(v=>v.id===pick.id);
+ if(!w&&words.length){const a=words.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id)));w=a[Math.floor(Date.parse(t)/864e5)%a.length];localStorage.setItem("wm_wod",JSON.stringify({d:t,id:w.id}));}
+ const bar=v=>`<div class="progressbar"><div style="width:${v}%"></div></div>`;
+ $("home").innerHTML=(w?`<div class="row between"><span>Günün kelimesi: <b>${escapeHtml(w.en)}</b> = ${escapeHtml(w.tr)}</span><button class="secondary" id="wod">🔊</button></div>`:"")+`<p class="small">Bugünkü hedef: ${n}/${p.goal} (%${pct}) · Tekrar bekleyen: ${sourceWords("due").length}</p>${bar(pct)}<p class="small">Seviye ${Math.floor(p.xp/200)+1} · ${p.xp} XP</p>${bar(p.xp%200/2)}`;
+ if(w)$("wod").onclick=()=>speak(w.en);}
+function longest(p){let best=0,run=0,prev=0;Object.keys(p.days).sort().forEach(d=>{const n=Date.parse(d)/864e5;run=n-prev===1?run+1:1;prev=n;best=Math.max(best,run);});return best;}
+function profile(){const p=prog(),done=words.filter(w=>learned(p,w)).length,all=Object.values(p.w),ok=all.reduce((a,x)=>a+x.ok,0),no=all.reduce((a,x)=>a+x.no,0),far=longest(p);
+ const badges=[["İlk sınav",examHistory().length],["10 kelime",done>=10],["100 kelime",done>=100],["7 gün seri",far>=7],["1000 XP",p.xp>=1000]];
+ const week=[6,5,4,3,2,1,0].map(i=>({d:today(-i),n:p.days[today(-i)]?.ids.length||0})),max=Math.max(1,...week.map(x=>x.n));
+ const month=Object.entries(p.days).filter(([d])=>d>today(-30)).reduce((a,[,v])=>a+v.ids.length,0);
+ const hard=sourceWords("wrong").sort((a,b)=>p.w[b.id].wr-p.w[a.id].wr);
+ $("profile").innerHTML=`<p>Öğrenilen: <b>${done}</b> · Öğrenilmemiş: <b>${words.length-done}</b> · Doğru oranı: <b>${ok+no?Math.round(ok/(ok+no)*100):0}%</b> · En uzun seri: <b>${far} gün</b> · Son 30 günde doğru çalışma: <b>${month}</b></p><h3>Son 7 gün</h3>${week.map(x=>`<div class="small">${x.d.slice(5)} · ${x.n}<div class="progressbar"><div style="width:${x.n/max*100}%"></div></div></div>`).join("")}<h3>Rozetler</h3><p>${badges.map(([n,h])=>(h?"🏅 ":"🔒 ")+n).join(" &nbsp; ")}</p><h3>Yanlışlar defteri (${hard.length})</h3><div class="list">${hard.slice(0,50).map(w=>`<div class="history-row"><span>${escapeHtml(w.en)} = ${escapeHtml(w.tr)}</span><b>${p.w[w.id].wr} yanlış · ${p.w[w.id].s}/3</b></div>`).join("")||"Henüz yanlış yok."}</div>`;}
+const answerBase=answerQuestion;answerQuestion=function(ok,a,b){if(answered)return;clearInterval(qTimer);rec(examQuestions[questionIndex],ok);answerBase(ok,a,b);};
+let qTimer;const showQ=showQuestion;showQuestion=function(){clearInterval(qTimer);showQ();let left=+$("limit").value;if(!left||questionIndex>=examQuestions.length)return;
+ const label=$("modeLabel").textContent,tick=()=>{$("modeLabel").textContent=label+" · ⏱ "+left;if(left--<=0){clearInterval(qTimer);answerQuestion(false,meanings(examQuestions[questionIndex],lastExamSettings.direction),null);}};tick();qTimer=setInterval(tick,1000);};
+const finishB=finishExam;finishExam=function(){finishB();const p=prog(),t=today();p.exams[t]=(p.exams[t]||0)+1;if(p.exams[t]<=3&&examCorrect){p.xp+=20;}save(p);home();};
+/* Games */
+let gTimer,game;const NAMES={speed:"Hızlı cevap",tf:"Doğru-Yanlış",hunt:"Kelime avı",match:"Eşleştirme",memory:"Hafıza"};
+$("gameMenu").innerHTML=Object.entries(NAMES).map(([k,v])=>`<button class="secondary" data-g="${k}">${v}</button>`).join("");
+$("gameMenu").onclick=e=>{const k=e.target.dataset.g;if(k)play(k);};
+function play(k){clearInterval(gTimer);if(words.length<4)return toast("Oyun için en az 4 kelime gerekli.",true);
+ const g=game={k,score:0,left:k==="match"||k==="memory"?0:60};$("game").innerHTML=`<p id="gHud"></p><div id="gBody"></div>`;
+ const hud=()=>$("gHud").textContent=`${NAMES[k]} · Puan ${g.score} · ⏱ ${g.left} sn`;g.hud=hud;
+ gTimer=setInterval(()=>{if(g.k==="match"||g.k==="memory")g.left++;else if(--g.left<=0)return end();hud();},1000);hud();
+ k==="match"||k==="memory"?board(k==="memory"):turn();}
+function end(){clearInterval(gTimer);const g=game;$("gHud").textContent="";$("gBody").innerHTML=`<h3>Oyun bitti! Puan: ${g.score}</h3><p>Süre: ${g.k==="match"||g.k==="memory"?g.left:60-g.left} sn</p><button class="primary">Tekrar oyna</button>`;$("gBody").querySelector("button").onclick=()=>play(g.k);}
+function button(box,text,fn){const b=document.createElement("button");b.textContent=text;b.className="secondary";b.onclick=()=>fn(b);box.append(b);return b;}
+function turn(){const g=game,[w,...rest]=shuffle(words),box=$("gBody");box.innerHTML=`<div class="word"></div><div class="actions"></div>`;
+ const q=box.firstChild,a=box.lastChild,done=ok=>{if(g.left<=0)return;rec(w,ok);if(ok)g.score++;else toast(w.en+" = "+w.tr,true);g.hud();turn();};
+ if(g.k==="tf"){const truth=Math.random()<.5,other=rest.find(x=>norm(x.tr)!==norm(w.tr))||w;q.textContent=w.en+" = "+(truth?w:other).tr;const real=truth||other===w;button(a,"Doğru",()=>done(real));button(a,"Yanlış",()=>done(!real));}
+ else if(g.k==="hunt"){let m=w.en;for(let i=0;i<9&&m===w.en;i++)m=shuffle([...w.en]).join("");q.textContent=m;a.innerHTML=`<p class="muted">${escapeHtml(w.tr)}</p><input autocomplete="off" autocapitalize="off" aria-label="Kelimeyi yaz">`;const i=a.querySelector("input");i.focus();i.onkeydown=e=>{if(e.key==="Enter"&&i.value.trim())done(norm(i.value)===norm(w.en));};button(a,"Kontrol et",()=>done(norm(i.value)===norm(w.en)));}
+ else{q.textContent=w.en;shuffle([w,...rest.filter(x=>norm(x.tr)!==norm(w.tr)).slice(0,3)]).forEach(o=>button(a,o.tr,()=>done(o===w)));}}
+function board(hidden){const g=game,set=shuffle(words).slice(0,6),box=$("gBody");box.innerHTML='<div class="tiles"></div>';let first=null,found=0,lock=false;
+ shuffle(set.flatMap(w=>[{w,t:w.en},{w,t:w.tr}])).forEach(c=>{button(box.firstChild,hidden?"?":c.t,b=>{if(lock||b===first?.b||b.disabled)return;b.textContent=c.t;b.classList.add("sel");
+  if(!first){first={b,c};return;}const a=first,ok=a.c.w===c.w;first=null;lock=true;
+  setTimeout(()=>{[a.b,b].forEach(x=>{x.classList.remove("sel");if(ok){x.disabled=true;}else if(hidden)x.textContent="?";});lock=false;if(game!==g)return;
+   if(ok){g.score+=10;rec(c.w,true);if(++found===set.length)end();}else g.score=Math.max(0,g.score-2);if(found<set.length)g.hud();},hidden&&!ok?800:250);});});}
+document.querySelector('[data-tab="stats"]').addEventListener("click",profile);
+function prefs(){document.documentElement.classList.toggle("noanim",localStorage.getItem("wm_anim")==="0");}
+$("anim").checked=localStorage.getItem("wm_anim")!=="0";$("sound").checked=localStorage.getItem("wm_sound")==="1";$("goal").value=prog().goal;prefs();
+$("anim").onchange=e=>{localStorage.setItem("wm_anim",e.target.checked?"1":"0");prefs();};$("sound").onchange=e=>localStorage.setItem("wm_sound",e.target.checked?"1":"0");
+$("goal").onchange=e=>{const p=prog();p.goal=+e.target.value;save(p);home();};
+["examMode","examLength","directionSelect","limit"].forEach(i=>{const v=localStorage.getItem("wm_pref_"+i);if(v)$(i).value=v;$(i).addEventListener("change",()=>localStorage.setItem("wm_pref_"+i,$(i).value));});
+const refreshB=refresh;refresh=async function(){await refreshB();home();};
+home();setTimeout(home,1500);
 </script></body></html>
