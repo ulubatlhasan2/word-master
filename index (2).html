@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Word Master – Kelime Hazinesi</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1c2842;--text:#f4f6ff;--muted:#a8b3ca;--accent:#8b9cff;--good:#39c98a;--bad:#ff737d;--line:#2b3855}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#18264a,var(--bg) 48%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:850px;margin:auto;padding:24px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{font-size:clamp(27px,5vw,38px);margin:0;letter-spacing:-1px}.sub{color:var(--muted);margin-top:5px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab,button{border:0;border-radius:12px;padding:12px 16px;font-weight:650;cursor:pointer}
+.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line)}.tab.active,button.primary{background:var(--accent);color:#10162a}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:linear-gradient(145deg,#17223b,#111a2e);border:1px solid var(--line);border-radius:20px;padding:22px;margin:12px 0;box-shadow:0 14px 40px #0002}
+.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.word{font-size:clamp(30px,7vw,48px);font-weight:800;text-align:center;margin:26px 0 18px;overflow-wrap:anywhere}
+input,textarea,select{width:100%;background:#0d1528;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 7px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.feedback{margin-top:14px;padding:13px;border-radius:12px;background:var(--panel2)}.good{color:var(--good)}.bad{color:var(--bad)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--panel2);border-radius:14px;padding:14px;text-align:center}.stat b{display:block;font-size:25px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.notice{background:#282541;border:1px solid #514b79;padding:12px;border-radius:12px;color:#dcd9ff;font-size:13px}
+#status{font-size:13px;color:var(--muted)}.list{display:grid;gap:8px;margin-top:12px}.item{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;background:var(--panel2);border-radius:11px}
+.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--panel2);color:var(--text);border:1px solid var(--line);text-align:left;min-height:58px}.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice.correct-choice{border-color:var(--good);background:#16382f}.choice.wrong-choice{border-color:var(--bad);background:#3a202b}
+.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.result-stat{background:var(--panel2);padding:15px 8px;border-radius:13px;text-align:center}.result-stat b{display:block;font-size:clamp(22px,4vw,30px)}
+.progressbar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:10px}.progressbar>div{height:100%;background:var(--accent);width:0;transition:width .2s}
+@media(max-width:560px){main{padding:18px 12px 40px}.card{padding:17px}.statgrid{gap:7px}.stat{padding:10px}.stat b{font-size:21px}.top{align-items:flex-start;flex-direction:column}.fieldgrid{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr 1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><h1>Word Master</h1><div class="sub">İngilizce ↔ Türkçe kelime hazinen</div></div><span class="pill">PAYLAŞILABİLİR KELİME HAVUZU</span></header>
+<div class="statgrid"><div class="stat"><b id="total">0</b><span class="small muted">Toplam kelime</span></div><div class="stat"><b id="correct">0</b><span class="small muted">Doğru</span></div><div class="stat"><b id="wrong">0</b><span class="small muted">Yanlış</span></div></div>
+<nav class="tabs"><button class="tab active" data-tab="quiz">Sınav</button><button class="tab" data-tab="add">Kelime ekle</button><button class="tab" data-tab="list">Kelime havuzu</button><button class="tab" data-tab="settings">Bağlantı</button></nav>
+
+<section id="quiz" class="panel">
+ <div class="card" id="setupCard">
+  <h2>Sınav ayarları</h2>
+  <div class="fieldgrid">
+   <div><label for="examMode">Sınav modu</label><select id="examMode"><option value="written">Yazılı cevap</option><option value="choice">Çoktan seçmeli (4 şık)</option></select></div>
+   <div><label for="examLength">Sınav uzunluğu</label><select id="examLength"><option value="5">5 kelime</option><option value="10">10 kelime</option><option value="20">20 kelime</option><option value="all">Tüm kelimeler</option></select></div>
+   <div><label for="directionSelect">Soru yönü</label><select id="directionSelect"><option value="en-tr">İngilizce → Türkçe</option><option value="tr-en">Türkçe → İngilizce</option></select></div>
+  </div>
+  <p class="muted small" id="poolHint">Sınava başlamak için kelimeler yükleniyor…</p>
+  <div class="actions"><button class="primary" id="startExam">Sınava başla</button></div>
+ </div>
+ <div class="card hidden" id="questionCard">
+  <div class="row between"><span class="muted small" id="progress">1 / 5</span><span class="muted small" id="modeLabel"></span></div>
+  <div class="progressbar"><div id="progressFill"></div></div>
+  <div class="word" id="question">Kelime yükleniyor…</div>
+  <div id="writtenArea"><label for="answer">Cevabın</label><input id="answer" autocomplete="off" placeholder="Anlamını yaz…"><div class="actions"><button class="primary" id="check">Cevabı kontrol et</button></div></div>
+  <div id="choices" class="choice-grid hidden"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <div class="actions"><button class="secondary" id="next" disabled>Sonraki soru</button></div>
+ </div>
+ <div class="card hidden" id="resultCard">
+  <h2>Sınav tamamlandı! 🎉</h2>
+  <p class="muted" id="resultMessage">Sonuçların hazır.</p>
+  <div class="result-grid">
+   <div class="result-stat"><b id="resultCorrect">0</b><span class="small muted">Doğru</span></div>
+   <div class="result-stat"><b id="resultWrong">0</b><span class="small muted">Yanlış</span></div>
+   <div class="result-stat"><b id="resultTotal">0</b><span class="small muted">Toplam soru</span></div>
+   <div class="result-stat"><b id="resultPercent">0%</b><span class="small muted">Başarı</span></div>
+  </div>
+  <div class="actions"><button class="primary" id="retry">Tekrar sınav ol</button><button class="secondary" id="newSettings">Sınav ayarları</button></div>
+ </div>
+</section>
+
+<section id="add" class="panel hidden"><div class="card"><h2>Yeni kelime ekle</h2><p class="muted small">Eklediğin kelimeler ortak havuza kaydedilir ve arkadaşların da görebilir.</p>
+ <label for="en">İngilizce kelime</label><input id="en" placeholder="Örn. Nevertheless">
+ <label for="tr">Türkçe anlamı</label><input id="tr" placeholder="Örn. Bununla birlikte; yine de">
+ <div class="actions"><button class="primary" id="save">Ortak havuza ekle</button></div><div id="addmsg" class="small muted"></div>
+ <hr><h3>Toplu ekleme</h3><p class="muted small">Her satıra İngilizce kelime, noktalı virgül ve Türkçe anlamını yaz. Örnek: <code>although;rağmen</code></p>
+ <textarea id="bulk" rows="6" placeholder="although;rağmen&#10;achieve;başarmak"></textarea><div class="actions"><button class="secondary" id="bulkSave">Listedekileri ekle</button></div>
+ </div></section>
+<section id="list" class="panel hidden"><div class="card"><div class="row between"><h2>Kelime havuzu</h2><button class="secondary" id="refresh">Yenile</button></div><input id="filter" placeholder="Kelime ara…"><div class="list" id="words"></div></div></section>
+<section id="settings" class="panel hidden"><div class="card"><h2>Bulut bağlantısı</h2><div class="notice">Mevcut Supabase projen ve words tablon kullanılmaya devam eder. Bağlantı bilgileri tarayıcıda saklanır.</div>
+ <label for="url">Supabase Project URL</label><input id="url" placeholder="https://xxxxxxxx.supabase.co">
+ <label for="key">Supabase anon / publishable key</label><textarea id="key" rows="3" placeholder="sb_publishable_... veya anon key"></textarea>
+ <div class="actions"><button class="primary" id="connect">Bağlan ve kaydet</button><button class="secondary" id="disconnect">Varsayılan bağlantıya dön</button></div><p id="status">Bulut bağlantısı kuruluyor…</p>
+ <hr><h3>Kurulum bilgisi</h3><p class="muted small">Bu sürüm mevcut <code>words</code> tablosunu kullanır. Yeni tablo veya SQL değişikliği gerekmez.</p></div></section>
+<footer class="muted small" style="text-align:center;margin-top:24px">Word Master · Ücretsiz kişisel kelime çalışma alanı</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+let words=[],client=null,examQuestions=[],questionIndex=0,examCorrect=0,examWrong=0,answered=false,lastExamSettings=null;
+const DEFAULT_SUPABASE_URL="https://zsflbccyjlwinljeqlch.supabase.co";
+const DEFAULT_SUPABASE_KEY="sb_publishable_NCfkCr0A6RXTjdi0Bbmsbw_sjXG79Do";
+function config(){return {url:localStorage.getItem("wm_url")||DEFAULT_SUPABASE_URL,key:localStorage.getItem("wm_key")||DEFAULT_SUPABASE_KEY};}
+function norm(s){return String(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?;:]/g,"").replace(/\s+/g," ").trim();}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setStatus(s){$("status").textContent=s;}
+function stats(){$("total").textContent=words.length;$("correct").textContent=examCorrect;$("wrong").textContent=examWrong;}
+function localWords(){try{return JSON.parse(localStorage.getItem("wm_words")||"[]")}catch{return []}}
+function saveLocal(){localStorage.setItem("wm_words",JSON.stringify(words));}
+async function loadSupabase(){
+ const c=config();
+ if(!window.supabase)throw new Error("Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.");
+ client=window.supabase.createClient(c.url,c.key);
+ const {data,error}=await client.from("words").select("*").order("created_at",{ascending:false});
+ if(error)throw error;
+ words=(data||[]).map(x=>({id:x.id,en:x.english,tr:x.turkish}));saveLocal();return true;
+}
+async function refresh(){
+ try{await loadSupabase();setStatus("Buluta bağlı · "+words.length+" kelime yüklendi.");}
+ catch(e){words=localWords();setStatus("Bulut bağlantı hatası: "+e.message+" · Yerel kayıtlar gösteriliyor.");}
+ stats();renderList();updatePoolHint();
+}
+function updatePoolHint(){
+ const n=words.length;$("poolHint").textContent=n?("Ortak havuzda "+n+" kelime var. Seçtiğin uzunluğa göre sorular rastgele ve tekrarsız hazırlanır."):"Henüz kelime yok. Önce kelime ekle veya bulut bağlantını kontrol et.";
+ $("startExam").disabled=!n;
+}
+function accepted(w,direction){return (direction==="en-tr"?w.tr:w.en).split(/[;,/|]/).map(norm).filter(Boolean);}
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function showPanel(id){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("hidden",x.id!==id));
+}
+function startExam(){
+ if(!words.length)return;
+ const settings={mode:$("examMode").value,length:$("examLength").value,direction:$("directionSelect").value};lastExamSettings=settings;
+ const count=settings.length==="all"?words.length:Math.min(Number(settings.length),words.length);
+ if(settings.mode==="choice"){
+  const canBuildFourChoices=words.every(w=>{
+   const right=accepted(w,settings.direction);
+   const distractors=new Set(words.filter(other=>other!==w).flatMap(other=>accepted(other,settings.direction)).filter(a=>a&&!right.includes(a)));
+   return distractors.size>=3;
+  });
+  if(!canBuildFourChoices){alert("Her soru için 1 doğru ve 3 farklı yanlış seçenek oluşturulabilmesi gerekiyor. Lütfen havuza daha fazla farklı kelime ekle.");return;}
+ }
+ examQuestions=shuffle(words).slice(0,count);questionIndex=0;examCorrect=0;examWrong=0;stats();
+ $("setupCard").classList.add("hidden");$("resultCard").classList.add("hidden");$("questionCard").classList.remove("hidden");showQuestion();
+}
+function questionAnswer(w){return lastExamSettings.direction==="en-tr"?w.tr:w.en;}
+function showQuestion(){
+ if(questionIndex>=examQuestions.length){finishExam();return;}
+ answered=false;const w=examQuestions[questionIndex],direction=lastExamSettings.direction;
+ $("progress").textContent=(questionIndex+1)+" / "+examQuestions.length;
+ $("progressFill").style.width=(questionIndex/examQuestions.length*100)+"%";
+ $("modeLabel").textContent=lastExamSettings.mode==="written"?"Yazılı cevap":"4 şıklı";
+ $("question").textContent=direction==="en-tr"?w.en:w.tr;
+ $("feedback").classList.add("hidden");$("feedback").textContent="";$("next").disabled=true;
+ $("writtenArea").classList.toggle("hidden",lastExamSettings.mode!=="written");
+ $("choices").classList.toggle("hidden",lastExamSettings.mode!=="choice");
+ $("answer").value="";
+ if(lastExamSettings.mode==="written"){$("answer").focus();}
+ else renderChoices(w);
+}
+function renderChoices(current){
+ const direction=lastExamSettings.direction,correctAnswers=accepted(current,direction),correctValue=correctAnswers[0];
+ let distractors=[];
+ for(const w of shuffle(words)){
+  if(w===current)continue;
+  for(const a of accepted(w,direction)){if(a&&!correctAnswers.includes(a)&&!distractors.includes(a))distractors.push(a);}
+ }
+ const options=shuffle([correctValue,...distractors.slice(0,3)]);
+ $("choices").innerHTML="";
+ options.forEach(option=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=option;
+  b.onclick=()=>answerQuestion(correctAnswers.includes(norm(option)),correctAnswers,b);
+  $("choices").appendChild(b);
+ });
+}
+function answerQuestion(ok,correctAnswers,chosenButton){
+ if(answered)return;answered=true;
+ if(ok)examCorrect++;else examWrong++;stats();
+ $("feedback").classList.remove("hidden");
+ $("feedback").innerHTML=ok?'<span class="good"><b>Doğru! 🎉</b></span>':'<span class="bad"><b>Yanlış.</b></span><br>Doğru cevap: <b>'+escapeHtml(correctAnswers.join(" / "))+'</b>';
+ if(lastExamSettings.mode==="choice"){
+  [...$("choices").children].forEach(b=>{b.disabled=true;if(correctAnswers.includes(norm(b.textContent)))b.classList.add("correct-choice");});
+  if(chosenButton&&!ok)chosenButton.classList.add("wrong-choice");
+ }
+ $("next").disabled=false;$("next").textContent=questionIndex===examQuestions.length-1?"Sonuçları gör":"Sonraki soru";
+}
+function checkWritten(){
+ if(answered)return;const typed=norm($("answer").value);if(!typed){$("answer").focus();return;}
+ const answers=accepted(examQuestions[questionIndex],lastExamSettings.direction);
+ answerQuestion(answers.includes(typed),answers,null);
+}
+function finishExam(){
+ $("questionCard").classList.add("hidden");$("resultCard").classList.remove("hidden");
+ const total=examQuestions.length,pct=total?Math.round(examCorrect/total*100):0;
+ $("resultCorrect").textContent=examCorrect;$("resultWrong").textContent=examWrong;$("resultTotal").textContent=total;$("resultPercent").textContent=pct+"%";
+ $("resultMessage").textContent=pct>=80?"Harika! Çok iyi iş çıkardın.":pct>=50?"Güzel çalışma! Biraz daha pratikle daha da iyi olacak.":"Tekrar ederek gelişebilirsin. Pes etmek yok!";
+ $("progressFill").style.width="100%";stats();
+}
+function nextQuestion(){if(!answered)return;questionIndex++;showQuestion();}
+async function insertWord(en,tr){
+ if(!en||!tr)throw Error("İki alanı da doldur.");
+ if(!client)await loadSupabase();
+ const {error}=await client.from("words").insert({english:en,turkish:tr});
+ if(error)throw error;await refresh();
+}
+function renderList(){
+ const q=norm($("filter").value);$("words").innerHTML="";
+ words.filter(w=>!q||norm(w.en).includes(q)||norm(w.tr).includes(q)).forEach(w=>{
+  const d=document.createElement("div");d.className="item";const a=document.createElement("b"),b=document.createElement("span");
+  a.textContent=w.en;b.textContent=w.tr;d.append(a,b);$("words").append(d);
+ });
+ if(!$("words").children.length)$("words").textContent="Henüz kelime yok.";
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{showPanel(b.dataset.tab);if(b.dataset.tab==="list")renderList();});
+$("startExam").onclick=startExam;$("retry").onclick=()=>{if(lastExamSettings){$("examMode").value=lastExamSettings.mode;$("examLength").value=lastExamSettings.length;$("directionSelect").value=lastExamSettings.direction;}startExam();};
+$("newSettings").onclick=()=>{$("resultCard").classList.add("hidden");$("setupCard").classList.remove("hidden");};
+$("check").onclick=checkWritten;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")checkWritten();});
+$("next").onclick=nextQuestion;
+$("save").onclick=async()=>{try{await insertWord($("en").value.trim(),$("tr").value.trim());$("en").value="";$("tr").value="";$("addmsg").textContent="Kelime ortak havuza eklendi!";}catch(e){$("addmsg").textContent="Hata: "+e.message;}};
+$("bulkSave").onclick=async()=>{
+ const lines=$("bulk").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let ok=0,errors=[];
+ for(const line of lines){const p=line.split(";");if(p.length<2){errors.push(line);continue;}try{await insertWord(p[0].trim(),p.slice(1).join(";").trim());ok++;}catch(e){errors.push(line);}}
+ $("addmsg").textContent=ok+" kelime eklendi."+ (errors.length?" "+errors.length+" satır eklenemedi.":"");if(!errors.length)$("bulk").value="";
+};
+$("filter").oninput=renderList;$("refresh").onclick=refresh;
+$("connect").onclick=async()=>{
+ const u=$("url").value.trim().replace(/\/$/,""),k=$("key").value.trim();if(!u||!k){setStatus("URL ve key gerekli.");return;}
+ localStorage.setItem("wm_url",u);localStorage.setItem("wm_key",k);await refresh();
+};
+$("disconnect").onclick=async()=>{localStorage.removeItem("wm_url");localStorage.removeItem("wm_key");$("url").value=DEFAULT_SUPABASE_URL;$("key").value=DEFAULT_SUPABASE_KEY;await refresh();};
+(async()=>{const c=config();$("url").value=c.url;$("key").value=c.key;await refresh();})();
+</script></body></html>
