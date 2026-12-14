@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Master</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d32;--panel2:#1d2942;--text:#f4f7ff;--muted:#aab6d0;--accent:#8b9cff;--green:#53d6a2;--red:#ff7b86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1020,#111a31);color:var(--text);font:16px system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:24px 16px 60px}header{text-align:center;margin:12px 0 24px}h1{font-size:clamp(30px,6vw,46px);margin:0}header p{color:var(--muted);margin:8px 0}
+.status{background:var(--panel);border:1px solid #2b3855;border-radius:12px;padding:12px 14px;margin:16px 0;color:var(--muted);overflow-wrap:anywhere}.status.ok{color:var(--green)}.status.err{color:#ff9aa2}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,.tab{border:0;border-radius:10px;padding:11px 15px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}button.primary,.tab.active{background:var(--accent);color:#10162a}button:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid #2b3855;border-radius:16px;padding:18px;margin:12px 0}.hidden{display:none}label{display:block;color:var(--muted);font-size:14px;margin:10px 0 6px}
+input,textarea,select{width:100%;background:#0d1528;color:var(--text);border:1px solid #344361;border-radius:10px;padding:12px;font:inherit}textarea{min-height:120px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.muted{color:var(--muted)}.word{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #2b3855}.word:last-child{border:0}.word small{color:var(--muted)}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:var(--panel2);border-radius:12px;padding:12px 16px;flex:1;min-width:100px}.stat b{display:block;font-size:24px}.question{font-size:clamp(26px,6vw,38px);font-weight:800;text-align:center;padding:24px 8px}.feedback{text-align:center;min-height:28px;font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}
+</style>
+</head>
+<body><main>
+<header><h1>📚 Word Master</h1><p>Kelimelerini ekle, kendini test et, arkadaşlarınla aynı havuzu kullan.</p></header>
+<div id="status" class="status">Bulut bağlantısı kuruluyor…</div>
+<div class="stats">
+ <div class="stat"><b id="total">0</b><span class="muted">Toplam kelime</span></div>
+ <div class="stat"><b id="correct">0</b><span class="muted">Doğru</span></div>
+ <div class="stat"><b id="wrong">0</b><span class="muted">Yanlış</span></div>
+</div>
+<nav>
+ <button class="tab active" data-tab="quiz">Sınav</button><button class="tab" data-tab="add">Kelime ekle</button><button class="tab" data-tab="list">Kelime havuzu</button>
+</nav>
+<section id="quiz" class="panel">
+ <div class="row"><label> Soru yönü<select id="direction"><option value="en-tr">İngilizce → Türkçe</option><option value="tr-en">Türkçe → İngilizce</option></select></label><label> Soru sayısı<select id="mode"><option value="all">Tüm kelimeler</option><option value="random">Rastgele sor</option></select></label></div>
+ <div class="question" id="question">Kelime yükleniyor…</div>
+ <input id="answer" placeholder="Cevabını yaz…" autocomplete="off">
+ <div class="row" style="margin-top:12px"><button class="primary" id="check">Cevabı kontrol et</button><button id="next">Sonraki kelime</button></div>
+ <div id="feedback" class="feedback"></div>
+</section>
+<section id="add" class="panel hidden">
+ <h2>Yeni kelime ekle</h2>
+ <div class="grid"><div><label>İngilizce</label><input id="english" placeholder="apple"></div><div><label>Türkçe</label><input id="turkish" placeholder="elma"></div></div>
+ <button class="primary" id="addOne" style="margin-top:14px">Kelimeyi kaydet</button>
+ <hr style="border-color:#2b3855;margin:22px 0">
+ <h3>Toplu kelime ekle</h3><p class="muted">Her satıra bir çift yaz. İngilizce ve Türkçeyi virgül veya noktalı virgülle ayır. Örnek: apple, elma</p>
+ <textarea id="bulk" placeholder="apple, elma&#10;book, kitap&#10;water, su"></textarea>
+ <button id="addBulk" class="primary" style="margin-top:12px">Listedekileri ekle</button>
+</section>
+<section id="list" class="panel hidden">
+ <div class="row"><h2 style="margin:0">Kelime havuzu</h2><button id="reload">Yenile</button></div>
+ <label>Kelime ara</label><input id="filter" placeholder="İngilizce veya Türkçe ara…">
+ <div id="wordList" style="margin-top:12px"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://zsflbccyjlwinljeqlch.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NCfkCr0A6RXTjdi0Bbmsbw_sjXG79Do";
+const $ = id => document.getElementById(id);
+let client = null, words = [], current = null, correct = 0, wrong = 0, checked = false;
+
+function status(message, kind=""){ $("status").textContent=message; $("status").className="status "+kind; }
+function stats(){ $("total").textContent=words.length; $("correct").textContent=correct; $("wrong").textContent=wrong; }
+function normalize(s){return String(s||"").trim().toLocaleLowerCase("tr").replace(/\s+/g," ");}
+function config(){return {url:SUPABASE_URL,key:SUPABASE_KEY};}
+async function connect(){
+ try{
+  if(!window.supabase) throw new Error("Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.");
+  const c=config(); client=window.supabase.createClient(c.url,c.key);
+  const {data,error}=await client.from("words").select("id,english,turkish,created_at").order("created_at",{ascending:false});
+  if(error) throw error;
+  words=(data||[]).map(x=>({id:x.id,en:x.english,tr:x.turkish}));
+  status("Buluta bağlı · "+words.length+" kelime yüklendi","ok");
+  stats(); renderList(); nextQuestion();
+ }catch(e){
+  client=null; words=[]; stats(); renderList(); $("question").textContent="Bağlantı kurulamadı";
+  status("Bulut bağlantı hatası: "+(e.message||String(e)),"err");
+ }
+}
+async function addWord(en,tr){
+ if(!client) throw new Error("Bulut bağlantısı yok. Sayfayı yenile.");
+ const {data,error}=await client.from("words").insert({english:en.trim(),turkish:tr.trim()}).select("id,english,turkish").single();
+ if(error) throw error;
+ words.unshift({id:data.id,en:data.english,tr:data.turkish}); stats(); renderList(); return true;
+}
+function renderList(){
+ const q=normalize($("filter").value), found=words.filter(w=>normalize(w.en+" "+w.tr).includes(q));
+ $("wordList").innerHTML=found.length?found.map(w=>`<div class="word"><span><b>${escapeHtml(w.en)}</b><br><small>${escapeHtml(w.tr)}</small></span></div>`).join(""):'<p class="muted">Henüz kelime yok.</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function nextQuestion(){
+ if(!words.length){current=null;$("question").textContent="Önce kelime ekle 🙂";$("answer").value="";$("feedback").textContent="";return;}
+ current=words[Math.floor(Math.random()*words.length)]; checked=false;
+ $("question").textContent=$("direction").value==="en-tr"?current.en:current.tr;
+ $("answer").value="";$("feedback").textContent="";$("answer").focus();
+}
+function checkAnswer(){
+ if(!current||checked)return;
+ const expected=$("direction").value==="en-tr"?current.tr:current.en;
+ if(normalize($("answer").value)===normalize(expected)){
+  correct++;$("feedback").textContent="Doğru! 🎉";$("feedback").className="feedback good";
+ }else{
+  wrong++;$("feedback").textContent="Doğru cevap: "+expected;$("feedback").className="feedback bad";
+ }
+ checked=true;stats();
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+ ["quiz","add","list"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));
+}));
+$("check").onclick=checkAnswer;$("next").onclick=nextQuestion;
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer();});
+$("direction").onchange=nextQuestion;
+$("addOne").onclick=async()=>{
+ const en=$("english").value.trim(),tr=$("turkish").value.trim();
+ if(!en||!tr){status("İki alanı da doldur.","err");return;}
+ try{await addWord(en,tr);$("english").value="";$("turkish").value="";status("Kelime ortak havuza eklendi!","ok");nextQuestion();}
+ catch(e){status("Kelime eklenemedi: "+e.message,"err");}
+};
+$("addBulk").onclick=async()=>{
+ const lines=$("bulk").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!lines.length){status("Önce kelime listesini yaz.","err");return;}
+ let added=0, failed=[];
+ for(const line of lines){
+  const parts=line.split(/[,;|\t]/);
+  if(parts.length<2||!parts[0].trim()||!parts.slice(1).join(" ").trim()){failed.push(line);continue;}
+  try{await addWord(parts[0],parts.slice(1).join(" ").trim());added++;}catch(e){failed.push(line+" ("+e.message+")");}
+ }
+ $("bulk").value="";status(added+" kelime eklendi."+ (failed.length?" Eklenemeyen satır: "+failed.slice(0,3).join(" | "):""),failed.length?"err":"ok");nextQuestion();
+};
+$("filter").oninput=renderList;$("reload").onclick=connect;
+connect();
+</script></body></html>
